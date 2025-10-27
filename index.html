@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PANIC Cyber Threat Map</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&display=swap");
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+
+      * {
+        box-sizing: border-box;
+      }
+
+      :root {
+        --bg-primary: #0a0a0f;
+        --bg-secondary: #1a1a2e;
+        --bg-tertiary: #16213e;
+        --accent-primary: #00d4ff;
+        --accent-secondary: #ff6b6b;
+        --accent-success: #51cf66;
+        --text-primary: #ffffff;
+        --text-secondary: #a0a0a0;
+        --text-muted: #6c757d;
+        --border-color: #2d3748;
+        --shadow-dark: rgba(0, 0, 0, 0.5);
+        --shadow-glow: rgba(0, 212, 255, 0.3);
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg-primary);
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        overflow: hidden;
+        position: relative;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-size: 82px 82px;
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      #container1 {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        max-width: 100%;
+        max-height: 100%;
+        z-index: 2;
+      }
+
+      #titlediv {
+        font-family: "JetBrains Mono", monospace;
+        text-align: center;
+        font-size: clamp(24px, 4vw, 48px);
+        font-weight: 700;
+        position: fixed;
+        width: 100%;
+        height: auto;
+        color: var(--text-primary);
+        background: rgba(10, 10, 15, 0.95);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border-color);
+        padding: 20px;
+        top: 0;
+        z-index: 1000;
+        letter-spacing: 2px;
+        text-shadow: 0 0 20px var(--shadow-glow);
+        box-shadow: 0 4px 20px var(--shadow-dark);
+      }
+
+      #titlediv::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100px;
+        height: 2px;
+        background: linear-gradient(135deg, #00d4ff 0%, #ff6b6b 100%);
+        border-radius: 2px;
+      }
+
+      #attackdiv {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        line-height: 1.6;
+        position: fixed;
+        width: min(50%, 800px);
+        max-height: 200px;
+        color: var(--text-primary);
+        background: rgba(26, 26, 46, 0.95);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 20px;
+        bottom: 20px;
+        left: 20px;
+        overflow-y: auto;
+        z-index: 1000;
+        box-shadow: 0 8px 32px var(--shadow-dark);
+        transition: all 0.3s ease;
+      }
+
+      #attackdiv:hover {
+        border-color: var(--accent-primary);
+        box-shadow: 0 8px 32px var(--shadow-dark), 0 0 20px var(--shadow-glow);
+      }
+
+      #attackdiv::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      #attackdiv::-webkit-scrollbar-track {
+        background: var(--bg-tertiary);
+        border-radius: 3px;
+      }
+
+      #attackdiv::-webkit-scrollbar-thumb {
+        background: var(--accent-primary);
+        border-radius: 3px;
+      }
+
+      #attackdiv::-webkit-scrollbar-thumb:hover {
+        background: var(--accent-secondary);
+      }
+
+      .attack-source {
+        color: var(--accent-secondary);
+        font-weight: 500;
+      }
+
+      .attack-target {
+        color: var(--accent-success);
+        font-weight: 500;
+      }
+
+      .attack-type {
+        color: var(--accent-primary);
+        font-weight: 400;
+      }
+
+      .hoverinfo {
+        color: var(--text-primary) !important;
+        background: rgba(26, 26, 46, 0.95) !important;
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--border-color) !important;
+        border-radius: 8px !important;
+        padding: 12px 16px !important;
+        font-family: "Inter", sans-serif !important;
+        font-size: 14px !important;
+        box-shadow: 0 8px 25px var(--shadow-dark) !important;
+      }
+
+      @media (max-width: 768px) {
+        #attackdiv {
+          width: calc(100vw - 40px);
+          left: 20px;
+          font-size: 11px;
+          max-height: 150px;
+        }
+
+        #titlediv {
+          padding: 15px;
+        }
+      }
+
+      .datamaps-subunit {
+        stroke: var(--border-color) !important;
+        stroke-width: 0.5px !important;
+      }
+
+      .datamaps-arc {
+        opacity: 0.8 !important;
+      }
+
+      .datamaps-bubble {
+        opacity: 0.7 !important;
+      }
+
+      /* Animated impact circles */
+      @keyframes impact-pulse {
+        0% {
+          r: 0;
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.6;
+        }
+        100% {
+          r: 25;
+          opacity: 0;
+        }
+      }
+
+      @keyframes impact-core {
+        0% {
+          r: 0;
+          opacity: 1;
+        }
+        50% {
+          r: 8;
+          opacity: 1;
+        }
+        100% {
+          r: 12;
+          opacity: 0;
+        }
+      }
+
+      .impact-ripple {
+        animation: impact-pulse 2s ease-out forwards;
+        stroke-width: 2;
+        fill: none;
+        pointer-events: none;
+      }
+
+      .impact-core {
+        animation: impact-core 1.5s ease-out forwards;
+        pointer-events: none;
+      }
+
+      .impact-glow {
+        filter: url(#glow);
+      }
+    </style>
+
+    <script src="https://d3js.org/d3.v3.min.js"></script>
+    <script src="https://d3js.org/d3.geo.projection.v0.min.js"></script>
+    <script src="https://d3js.org/topojson.v1.min.js"></script>
+    <script src="https://datamaps.github.io/scripts/datamaps.world.min.js?v=1"></script>
+  </head>
+
+  <body>
+    <div id="container1"></div>
+    <div id="titlediv">PANIC Cyber Threat Map</div>
+    <div id="attackdiv"></div>
+
+    <script>
+      // Initialize map
+      var map = new Datamap({
+        scope: "world",
+        element: document.getElementById("container1"),
+        projection: "winkel3",
+        fills: {
+          defaultFill: "#16213e",
+        },
+        geographyConfig: {
+          dataUrl: null,
+          hideAntarctica: true,
+          borderWidth: 0.5,
+          borderColor: "#2d3748",
+          popupTemplate: function (geography, data) {
+            return '<div class="hoverinfo">' + geography.properties.name + "</div>";
+          },
+          popupOnHover: true,
+          highlightOnHover: true,
+          highlightFillColor: "#1a1a2e",
+          highlightBorderColor: "#00d4ff",
+          highlightBorderWidth: 1,
+        },
+        arcConfig: {
+          strokeColor: "#00d4ff",
+          strokeWidth: 2,
+          arcSharpness: 1.4,
+          animationSpeed: 1000,
+        },
+        done: function(datamap) {
+          // Add glow filter definition
+          var defs = datamap.svg.append("defs");
+          
+          var filter = defs.append("filter")
+            .attr("id", "glow")
+            .attr("x", "-50%")
+            .attr("y", "-50%")
+            .attr("width", "200%")
+            .attr("height", "200%");
+          
+          filter.append("feGaussianBlur")
+            .attr("stdDeviation", "3")
+            .attr("result", "coloredBlur");
+          
+          var feMerge = filter.append("feMerge");
+          feMerge.append("feMergeNode").attr("in", "coloredBlur");
+          feMerge.append("feMergeNode").attr("in", "SourceGraphic");
+        }
+      });
+
+      // Queue management for arcs and bubbles with auto-cleanup tracking
+      function FixedQueue(size) {
+        var queue = [];
+        queue.fixedSize = size;
+        queue.items = []; // Track items with timestamps
+        queue.push = function () {
+          Array.prototype.push.apply(this, arguments);
+          if (this.length > this.fixedSize) {
+            this.splice(0, this.length - this.fixedSize);
+          }
+          return this.length;
+        };
+        queue.clear = function() {
+          this.length = 0;
+          this.items = [];
+        };
+        return queue;
+      }
+
+      var hits = FixedQueue(7);
+      var boom = FixedQueue(7);
+      var attackTimers = []; // Track all cleanup timers
+
+      // Helper functions
+      function randomIP() {
+        function getOctet() {
+          return Math.floor(Math.random() * 256);
+        }
+        return getOctet() + "." + getOctet() + "." + getOctet() + "." + getOctet();
+      }
+
+      // Create animated impact effect
+      function createImpactAnimation(lat, lon, color) {
+        try {
+          var projection = map.projection;
+          var coords = projection([lon, lat]);
+          
+          if (!coords || isNaN(coords[0]) || isNaN(coords[1])) return;
+
+          var svg = map.svg;
+          var impactGroup = svg.append("g")
+            .attr("class", "impact-animation")
+            .attr("transform", "translate(" + coords[0] + "," + coords[1] + ")");
+
+          // Create multiple ripple waves
+          for (var i = 0; i < 3; i++) {
+            impactGroup.append("circle")
+              .attr("class", "impact-ripple")
+              .attr("r", 0)
+              .attr("stroke", color)
+              .style("animation-delay", (i * 0.3) + "s");
+          }
+
+          // Create core explosion
+          impactGroup.append("circle")
+            .attr("class", "impact-core impact-glow")
+            .attr("r", 0)
+            .attr("fill", color);
+
+          // Remove after animation completes
+          setTimeout(function() {
+            impactGroup.remove();
+          }, 2500);
+
+        } catch (e) {
+          console.error('Impact animation error:', e);
+        }
+      }
+
+      // PANIC namespace
+      if (!window.PANIC) window.PANIC = {};
+      PANIC.__attackHandles = [];
+
+      /**
+       * PANIC.attack(srcLat, srcLon, dstLat, dstLon, options)
+       * 
+       * Simulate attack from source to destination coordinates
+       * 
+       * @param {number} srcLat - Source latitude
+       * @param {number} srcLon - Source longitude
+       * @param {number} dstLat - Destination latitude
+       * @param {number} dstLon - Destination longitude
+       * @param {object} options - Configuration options
+       * @param {string} options.color - Attack color: 'red' (default) or 'green'
+       * @param {string} options.type - Attack type description (optional)
+       * @param {string} options.srcLabel - Source label (default: 'SRC')
+       * @param {string} options.dstLabel - Destination label (default: 'DST')
+       * @param {number} options.clearAfter - Auto-clear time in ms (default: 5000)
+       * @param {number} options.repeatInterval - Repeat interval in ms (optional)
+       * 
+       * @returns {object} Handle with { id, stop() } to control the attack
+       * 
+       * @example
+       * // Single attack (red, auto-clear after 5s)
+       * PANIC.attack(-6.2, 106.8, 1.35, 103.8);
+       * 
+       * @example
+       * // Green attack with custom labels
+       * PANIC.attack(40.7, -74.0, 51.5, -0.1, {
+       *   color: 'green',
+       *   type: 'DDoS Attack',
+       *   srcLabel: 'New York',
+       *   dstLabel: 'London',
+       *   clearAfter: 8000
+       * });
+       * 
+       * @example
+       * // Repeated attack every 2 seconds
+       * var handle = PANIC.attack(35.6, 139.6, -33.8, 151.2, {
+       *   repeatInterval: 2000,
+       *   clearAfter: 10000
+       * });
+       * // Stop manually: handle.stop();
+       */
+      PANIC.attack = function (srcLat, srcLon, dstLat, dstLon, options) {
+        options = options || {};
+        
+        var color = (options.color || 'red').toLowerCase();
+        var attackType = options.type || 'Network Attack';
+        var srcLabel = options.srcLabel || 'SRC';
+        var dstLabel = options.dstLabel || 'DST';
+        var clearAfter = (typeof options.clearAfter === 'undefined') ? 5000 : Number(options.clearAfter);
+        var repeatInterval = Number(options.repeatInterval) || null;
+
+        var strokeColor = (color === 'green') ? '#51cf66' : '#ff6b6b';
+        var arcData = [];
+        var bubbleData = [];
+
+        function fireAttack() {
+          try {
+            if (document.hidden) return;
+
+            var arc = {
+              origin: { latitude: Number(srcLat), longitude: Number(srcLon) },
+              destination: { latitude: Number(dstLat), longitude: Number(dstLon) },
+              options: { strokeWidth: 2, strokeColor: strokeColor }
+            };
+
+            // Store references
+            arcData.push(arc);
+
+            // Add to display queues
+            hits.push(arc);
+            map.arc([arc], { strokeWidth: 2, strokeColor: strokeColor });
+
+            // Create animated impact instead of static bubble
+            setTimeout(function() {
+              createImpactAnimation(dstLat, dstLon, strokeColor);
+            }, 1000); // Delay to sync with arc arrival
+
+            // Update attack log
+            var attackLog = document.getElementById("attackdiv");
+            attackLog.innerHTML +=
+              '<span class="attack-source">' + srcLabel + '</span> (' + randomIP() + ') ' +
+              '<span class="attack-target">attacks</span> ' +
+              '<span class="attack-source">' + dstLabel + '</span> (' + randomIP() + ') ' +
+              '<span class="attack-type">(' + attackType + ')</span><br/>';
+            attackLog.scrollTop = attackLog.scrollHeight;
+          } catch (e) {
+            console.error('PANIC.attack error:', e);
+          }
+        }
+
+        function cleanup() {
+          try {
+            // Remove arcs from map
+            if (map && map.svg) {
+              // Clear specific arcs
+              arcData.forEach(function() {
+                var arcs = map.svg.selectAll('.datamaps-arc');
+                if (arcs && arcs[0] && arcs[0].length > 0) {
+                  arcs[0][0].remove();
+                }
+              });
+
+              // Clear any remaining impact animations
+              map.svg.selectAll('.impact-animation').remove();
+            }
+
+            arcData = [];
+            bubbleData = [];
+          } catch (e) {
+            console.error('PANIC cleanup error:', e);
+          }
+        }
+
+        // Fire immediately
+        fireAttack();
+
+        // Setup repeat if requested
+        var intervalId = null;
+        if (repeatInterval && repeatInterval > 0) {
+          intervalId = setInterval(fireAttack, repeatInterval);
+        }
+
+        // Setup auto-clear
+        var timeoutId = null;
+        if (clearAfter > 0) {
+          timeoutId = setTimeout(function () {
+            if (intervalId) {
+              clearInterval(intervalId);
+              intervalId = null;
+            }
+            cleanup();
+            PANIC.__attackHandles = PANIC.__attackHandles.filter(function(h) { 
+              return h.id !== handle.id; 
+            });
+          }, clearAfter);
+        }
+
+        var handle = {
+          id: Math.floor(Math.random() * 1e9),
+          stop: function () {
+            if (intervalId) {
+              clearInterval(intervalId);
+              intervalId = null;
+            }
+            if (timeoutId) {
+              clearTimeout(timeoutId);
+              timeoutId = null;
+            }
+            cleanup();
+            PANIC.__attackHandles = PANIC.__attackHandles.filter(function(h) { 
+              return h.id !== handle.id; 
+            });
+          }
+        };
+
+        PANIC.__attackHandles.push(handle);
+        return handle;
+      };
+
+      /**
+       * Clear all attack logs from display
+       */
+      PANIC.clearLogs = function() {
+        var attackLog = document.getElementById("attackdiv");
+        if (attackLog) {
+          attackLog.innerHTML = '';
+        }
+      };
+
+      /**
+       * Stop all active attacks
+       */
+      PANIC.stopAll = function() {
+        PANIC.__attackHandles.forEach(function(h) { 
+          h.stop(); 
+        });
+        PANIC.__attackHandles = [];
+        
+        // Clear all visual elements
+        try {
+          if (map && map.svg) {
+            map.svg.selectAll('.datamaps-arc').remove();
+            map.svg.selectAll('.datamaps-bubble').remove();
+            map.svg.selectAll('.impact-animation').remove();
+          }
+          hits.clear();
+          boom.clear();
+        } catch (e) {
+          console.error('PANIC.stopAll error:', e);
+        }
+      };
+
+      // Responsive window handling
+      var resizeTimeout;
+      d3.select(window).on("resize", function () {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(function () {
+          location.reload();
+        }, 300);
+      });
+
+      // Log available functions
+      console.log('%cPANIC Cyber Threat Map Initialized', 'color:#00d4ff; font-size:16px; font-weight:bold;');
+      console.log('%cAvailable functions:', 'color:#51cf66; font-weight:bold;');
+      console.log('  PANIC.attack(srcLat, srcLon, dstLat, dstLon, options)');
+      console.log('  PANIC.clearLogs()');
+      console.log('  PANIC.stopAll()');
+      console.log('%cExample:', 'color:#ff6b6b; font-weight:bold;');
+      console.log('  PANIC.attack(-6.2, 106.8, 1.35, 103.8, { color: "red", type: "DDoS Attack" });');
+    </script>
+  </body>
+</html>
